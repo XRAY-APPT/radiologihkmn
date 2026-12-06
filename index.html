@@ -1,0 +1,1137 @@
+﻿<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Penerimaan Borang (Offline - IndexedDB)</title>
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#1e40af">
+    <style>
+        :root {
+            --primary: #1e40af;
+            --primary-light: #3b82f6;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #cbd5e1;
+            --success: #16a34a;
+            --warning: #d97706;
+            --danger: #dc2626;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg);
+            color: var(--text);
+            padding-bottom: 40px;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            color: white;
+            padding: 18px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.4rem;
+            letter-spacing: 0.5px;
+        }
+
+        header .subtitle {
+            font-size: 0.85rem;
+            opacity: 0.9;
+            margin-top: 3px;
+        }
+
+        .backup-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        @media (min-width: 768px) {
+            .backup-actions { margin-top: 0; }
+        }
+
+        /* Container */
+        .container {
+            max-width: 1280px;
+            margin: 20px auto;
+            padding: 0 16px;
+        }
+
+        /* Card */
+        .card {
+            background: var(--card);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .card-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 0 0 15px 0;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        /* Shift & Date Bar */
+        .shift-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            background: #eff6ff;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #bfdbfe;
+        }
+
+        /* Form Grid */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #334155;
+        }
+
+        input, select, textarea {
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            background: #fff;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 9px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+
+        .btn:hover { opacity: 0.92; }
+        .btn:active { transform: scale(0.98); }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-warning { background: var(--warning); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-light { background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.4); }
+        .btn-outline { background: white; color: var(--primary); border: 1px solid var(--primary); }
+        .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+
+        /* Tabs */
+        .tabs-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 16px;
+            background: #e2e8f0;
+            padding: 8px;
+            border-radius: 8px;
+        }
+
+        .tab-btn {
+            padding: 8px 13px;
+            border: none;
+            border-radius: 6px;
+            background: transparent;
+            color: #475569;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255,255,255,0.6);
+            color: var(--primary);
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+        }
+
+        .tab-btn.daily-tab.active {
+            background: #0f766e;
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .stat-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .stat-box .num {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .stat-box .lbl {
+            font-size: 0.8rem;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+            align-items: center;
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .filter-bar input {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        /* Table */
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            padding: 11px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f1f5f9;
+            font-weight: 700;
+            color: #334155;
+            white-space: nowrap;
+        }
+
+        tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .badge {
+            padding: 4px 9px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .badge-walkin {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-despatch {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 35px 15px;
+            color: var(--muted);
+            font-style: italic;
+        }
+
+        /* Modal for Operator Management */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            max-width: 450px;
+            width: 100%;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .operator-list {
+            list-style: none;
+            padding: 0;
+            margin: 12px 0;
+            max-height: 220px;
+            overflow-y: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+        }
+
+        .operator-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .operator-list li:last-child {
+            border-bottom: none;
+        }
+
+        /* Toast Notification */
+        #toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #1e293b;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            z-index: 2000;
+        }
+
+        #toast.show {
+            opacity: 1;
+        }
+
+        @media print {
+            header, .no-print, .tabs-wrapper, .filter-bar, .action-col {
+                display: none !important;
+            }
+            .card {
+                box-shadow: none;
+                border: none;
+                padding: 0;
+            }
+            body { background: white; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div>
+        <h1>SISTEM PENERIMAAN BORANG</h1>
+        <div class="subtitle">Mod Offline (Storan IndexedDB Kapasiti Tinggi) &bull; Rekod Harian & Bulanan</div>
+    </div>
+    <div class="backup-actions no-print">
+        <button class="btn btn-light btn-sm" onclick="exportCSV()">📥 Export Excel (CSV)</button>
+        <button class="btn btn-light btn-sm" onclick="backupJSON()">💾 Backup Data</button>
+        <button class="btn btn-light btn-sm" onclick="document.getElementById('restoreFile').click()">📂 Restore</button>
+        <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restoreJSON(event)">
+        <button class="btn btn-light btn-sm" onclick="window.print()">🖨️ Cetak</button>
+    </div>
+</header>
+
+<div class="container">
+
+    <!-- BAHAGIAN 1: TETAPAN TARIKH & 2 OPERATOR BERTUGAS -->
+    <div class="card no-print">
+        <div class="card-title">
+            <span>📅 Tetapan Tarikh & Operator Bertugas (2 Orang Sehari)</span>
+            <div style="display:flex; gap:8px;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="setToday()">Set Tarikh Hari Ini</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="openOperatorModal()">⚙️ Urus Senarai Operator</button>
+            </div>
+        </div>
+        <div class="shift-grid">
+            <div class="form-group">
+                <label for="tarikhHarian">Tarikh Harian Semasa</label>
+                <input type="date" id="tarikhHarian" onchange="onDateChange()">
+            </div>
+            <div class="form-group">
+                <label for="operator1">Operator Bertugas 1</label>
+                <select id="operator1" onchange="saveShiftOperators()"></select>
+            </div>
+            <div class="form-group">
+                <label for="operator2">Operator Bertugas 2</label>
+                <select id="operator2" onchange="saveShiftOperators()"></select>
+            </div>
+        </div>
+    </div>
+
+    <!-- BAHAGIAN 2: BORANG PENERIMAAN -->
+    <div class="card no-print">
+        <div class="card-title">
+            <span>📝 Daftar Penerimaan Borang Baru</span>
+            <span id="editModeBadge" style="display:none; background:#fef3c7; color:#92400e; padding:3px 10px; border-radius:6px; font-size:0.8rem;">Mod Kemaskini Rekod</span>
+        </div>
+        <form id="borangForm" onsubmit="simpanBorang(event)">
+            <input type="hidden" id="editId" value="">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="nama">Nama Penuh Pemohon *</label>
+                    <input type="text" id="nama" placeholder="Contoh: AHMAD BIN ALI" required style="text-transform: uppercase;">
+                </div>
+                <div class="form-group">
+                    <label for="noKp">No. Kad Pengenalan *</label>
+                    <input type="text" id="noKp" placeholder="Contoh: 880101-11-5544" required>
+                </div>
+                <div class="form-group">
+                    <label for="noTel">No. Telefon *</label>
+                    <input type="tel" id="noTel" placeholder="Contoh: 012-3456789" required>
+                </div>
+                <div class="form-group">
+                    <label for="caraTerima">Cara Borang Diterima *</label>
+                    <select id="caraTerima" required>
+                        <option value="Walk-in">Walk-in</option>
+                        <option value="Despatch">Despatch</option>
+                    </select>
+                </div>
+                <div class="form-group full-width">
+                    <label for="catatan">Catatan (Jika ada)</label>
+                    <input type="text" id="catatan" placeholder="Contoh: Dokumen lengkap / Wakil syarikat / No. rujukan...">
+                </div>
+            </div>
+            <div style="margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
+                <button type="submit" class="btn btn-success" id="btnSubmit">✅ Simpan Rekod Borang</button>
+                <button type="button" class="btn btn-warning" id="btnCancelEdit" style="display:none;" onclick="resetForm()">Batal Kemaskini</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- BAHAGIAN 3: PAPARAN TAB HARIAN & SETAHUN (JAN - DIS) -->
+    <div class="card">
+        <div class="card-title">
+            <span id="paparanTajuk">📊 Rekod Penerimaan</span>
+            <div class="no-print" style="display:flex; align-items:center; gap:8px;">
+                <label for="tahunSelect" style="margin:0;">Tahun:</label>
+                <select id="tahunSelect" onchange="renderTable()" style="padding:5px 10px;"></select>
+            </div>
+        </div>
+
+        <!-- Tab Harian + 12 Bulan -->
+        <div class="tabs-wrapper no-print" id="tabsContainer">
+            <button class="tab-btn daily-tab active" data-tab="HARIAN" onclick="switchTab('HARIAN')">📅 HARIAN</button>
+            <button class="tab-btn" data-tab="01" onclick="switchTab('01')">JAN</button>
+            <button class="tab-btn" data-tab="02" onclick="switchTab('02')">FEB</button>
+            <button class="tab-btn" data-tab="03" onclick="switchTab('03')">MAC</button>
+            <button class="tab-btn" data-tab="04" onclick="switchTab('04')">APR</button>
+            <button class="tab-btn" data-tab="05" onclick="switchTab('05')">MEI</button>
+            <button class="tab-btn" data-tab="06" onclick="switchTab('06')">JUN</button>
+            <button class="tab-btn" data-tab="07" onclick="switchTab('07')">JUL</button>
+            <button class="tab-btn" data-tab="08" onclick="switchTab('08')">OGOS</button>
+            <button class="tab-btn" data-tab="09" onclick="switchTab('09')">SEP</button>
+            <button class="tab-btn" data-tab="10" onclick="switchTab('10')">OKT</button>
+            <button class="tab-btn" data-tab="11" onclick="switchTab('11')">NOV</button>
+            <button class="tab-btn" data-tab="12" onclick="switchTab('12')">DIS</button>
+        </div>
+
+        <!-- Ringkasan Statistik -->
+        <div class="stats-bar">
+            <div class="stat-box">
+                <div class="num" id="statJumlah">0</div>
+                <div class="lbl">Jumlah Borang</div>
+            </div>
+            <div class="stat-box">
+                <div class="num" id="statWalkin" style="color: var(--success);">0</div>
+                <div class="lbl">Walk-in</div>
+            </div>
+            <div class="stat-box">
+                <div class="num" id="statDespatch" style="color: var(--warning);">0</div>
+                <div class="lbl">Despatch</div>
+            </div>
+            <div class="stat-box">
+                <div class="num" id="statTahun" style="color: #475569;">0</div>
+                <div class="lbl">Keseluruhan Tahun Ini</div>
+            </div>
+        </div>
+
+        <!-- Filter Carian Nama / No KP -->
+        <div class="filter-bar no-print">
+            <input type="text" id="searchInput" placeholder="🔍 Cari Nama Pemohon atau No. Kad Pengenalan..." oninput="renderTable()">
+            <select id="filterCara" onchange="renderTable()">
+                <option value="SEMUA">Semua Cara Terima</option>
+                <option value="Walk-in">Walk-in Sahaja</option>
+                <option value="Despatch">Despatch Sahaja</option>
+            </select>
+            <button type="button" class="btn btn-outline btn-sm" onclick="resetFilter()">Reset Carian</button>
+        </div>
+
+        <!-- Jadual Data -->
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 45px;">Bil</th>
+                        <th>Tarikh</th>
+                        <th>Nama Pemohon</th>
+                        <th>No. Kad Pengenalan</th>
+                        <th>No. Telefon</th>
+                        <th>Cara Terima</th>
+                        <th>Operator Bertugas (2 Org)</th>
+                        <th>Catatan</th>
+                        <th class="action-col no-print" style="width: 110px;">Tindakan</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL URUS OPERATOR -->
+<div class="modal" id="operatorModal">
+    <div class="modal-content">
+        <div class="card-title">
+            <span>⚙️ Urus Senarai Nama Operator</span>
+            <button class="btn btn-sm btn-danger" onclick="closeOperatorModal()">✕</button>
+        </div>
+        <div style="display:flex; gap:8px;">
+            <input type="text" id="newOperatorName" placeholder="Masukkan nama operator baru..." style="flex:1; text-transform: uppercase;">
+            <button class="btn btn-primary" onclick="addOperator()">Tambah</button>
+        </div>
+        <ul class="operator-list" id="operatorListUI"></ul>
+        <div style="text-align:right; margin-top:10px;">
+            <button class="btn btn-outline" onclick="closeOperatorModal()">Tutup</button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+    // ==========================================
+    // 1. KONFIGURASI PANGKALAN DATA INDEXEDDB
+    // ==========================================
+    const DB_NAME = 'SistemPenerimaanBorangDB';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'spb_store';
+
+    const STORAGE_RECORDS = 'spb_records_v1';
+    const STORAGE_OPERATORS = 'spb_operators_v1';
+    const STORAGE_SHIFT = 'spb_shift_v1';
+
+    let dbInstance = null;
+
+    function openDB() {
+        return new Promise((resolve, reject) => {
+            if (dbInstance) return resolve(dbInstance);
+            const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+            request.onupgradeneeded = (event) => {
+                const db = event.target.result;
+                if (!db.objectStoreNames.contains(STORE_NAME)) {
+                    db.createObjectStore(STORE_NAME);
+                }
+            };
+
+            request.onsuccess = (event) => {
+                dbInstance = event.target.result;
+                resolve(dbInstance);
+            };
+
+            request.onerror = (event) => {
+                console.error('Ralat IndexedDB:', event.target.error);
+                reject(event.target.error);
+            };
+        });
+    }
+
+    async function dbSet(key, value) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            const store = tx.objectStore(STORE_NAME);
+            const req = store.put(value, key);
+            req.onsuccess = () => resolve(true);
+            req.onerror = () => reject(req.error);
+        });
+    }
+
+    async function dbGet(key) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const store = tx.objectStore(STORE_NAME);
+            const req = store.get(key);
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+        });
+    }
+
+    // Migrasi automatik data lama dari LocalStorage ke IndexedDB
+    async function migrateFromLocalStorage() {
+        let migrated = false;
+
+        const oldRecords = localStorage.getItem(STORAGE_RECORDS);
+        if (oldRecords) {
+            const existing = await dbGet(STORAGE_RECORDS);
+            if (!existing || existing.length === 0) {
+                await dbSet(STORAGE_RECORDS, JSON.parse(oldRecords));
+                migrated = true;
+            }
+            localStorage.removeItem(STORAGE_RECORDS);
+        }
+
+        const oldOperators = localStorage.getItem(STORAGE_OPERATORS);
+        if (oldOperators) {
+            const existingOps = await dbGet(STORAGE_OPERATORS);
+            if (!existingOps || existingOps.length === 0) {
+                await dbSet(STORAGE_OPERATORS, JSON.parse(oldOperators));
+            }
+            localStorage.removeItem(STORAGE_OPERATORS);
+        }
+
+        const oldShift = localStorage.getItem(STORAGE_SHIFT);
+        if (oldShift) {
+            const existingShift = await dbGet(STORAGE_SHIFT);
+            if (!existingShift) {
+                await dbSet(STORAGE_SHIFT, JSON.parse(oldShift));
+            }
+            localStorage.removeItem(STORAGE_SHIFT);
+        }
+
+        if (migrated) {
+            showToast('Data lama berjaya dipindahkan ke storan besar IndexedDB!');
+        }
+    }
+
+    // ==========================================
+    // 2. LOGIK UTAMA SISTEM
+    // ==========================================
+    const NAMA_BULAN = {
+        '01': 'Januari', '02': 'Februari', '03': 'Mac', '04': 'April',
+        '05': 'Mei', '06': 'Jun', '07': 'Julai', '08': 'Ogos',
+        '09': 'September', '10': 'Oktober', '11': 'November', '12': 'Disember'
+    };
+
+    const DEFAULT_OPERATORS = [
+        'SITI NURHALIZA',
+        'MUHAMMAD HAFIZ',
+        'NURUL AIN',
+        'AHMAD ZAKI'
+    ];
+
+    let records = [];
+    let operators = [];
+    let currentTab = 'HARIAN';
+
+    // Permulaan Sistem (Async)
+    window.onload = async function() {
+        try {
+            await openDB();
+            await migrateFromLocalStorage();
+
+            const savedRecords = await dbGet(STORAGE_RECORDS);
+            records = Array.isArray(savedRecords) ? savedRecords : [];
+
+            const savedOperators = await dbGet(STORAGE_OPERATORS);
+            if (Array.isArray(savedOperators) && savedOperators.length > 0) {
+                operators = savedOperators;
+            } else {
+                operators = [...DEFAULT_OPERATORS];
+                await dbSet(STORAGE_OPERATORS, operators);
+            }
+
+            initTahunSelect();
+            setToday(false);
+            populateOperatorDropdowns();
+            await loadShiftOperators();
+            renderTable();
+        } catch (err) {
+            alert('Gagal memulakan pangkalan data IndexedDB pada pelayar ini.');
+            console.error(err);
+        }
+    };
+
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    // Tetapkan Tarikh Hari Ini mengikut waktu tempatan
+    function getTodayLocal() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
+    function setToday(notify = true) {
+        const today = getTodayLocal();
+        document.getElementById('tarikhHarian').value = today;
+        document.getElementById('tahunSelect').value = today.split('-')[0];
+        if (currentTab === 'HARIAN') renderTable();
+        if (notify) showToast('Tarikh ditetapkan kepada hari ini: ' + formatDateMY(today));
+    }
+
+    function onDateChange() {
+        const val = document.getElementById('tarikhHarian').value;
+        if (val) {
+            document.getElementById('tahunSelect').value = val.split('-')[0];
+        }
+        if (currentTab === 'HARIAN') {
+            renderTable();
+        }
+    }
+
+    function initTahunSelect() {
+        const select = document.getElementById('tahunSelect');
+        const currentYear = new Date().getFullYear();
+        select.innerHTML = '';
+        for (let y = currentYear - 1; y <= currentYear + 2; y++) {
+            const opt = document.createElement('option');
+            opt.value = y;
+            opt.textContent = y;
+            if (y === currentYear) opt.selected = true;
+            select.appendChild(opt);
+        }
+    }
+
+    // Pengurusan Operator
+    function populateOperatorDropdowns() {
+        const op1 = document.getElementById('operator1');
+        const op2 = document.getElementById('operator2');
+        const val1 = op1.value;
+        const val2 = op2.value;
+
+        op1.innerHTML = '<option value="">-- Pilih Operator 1 --</option>';
+        op2.innerHTML = '<option value="">-- Pilih Operator 2 --</option>';
+
+        operators.forEach(name => {
+            op1.innerHTML += `<option value="${name}">${name}</option>`;
+            op2.innerHTML += `<option value="${name}">${name}</option>`;
+        });
+
+        if (operators.includes(val1)) op1.value = val1;
+        if (operators.includes(val2)) op2.value = val2;
+    }
+
+    async function saveShiftOperators() {
+        const shift = {
+            op1: document.getElementById('operator1').value,
+            op2: document.getElementById('operator2').value
+        };
+        await dbSet(STORAGE_SHIFT, shift);
+    }
+
+    async function loadShiftOperators() {
+        const saved = await dbGet(STORAGE_SHIFT);
+        if (saved) {
+            if (operators.includes(saved.op1)) document.getElementById('operator1').value = saved.op1;
+            if (operators.includes(saved.op2)) document.getElementById('operator2').value = saved.op2;
+        } else if (operators.length >= 2) {
+            document.getElementById('operator1').value = operators[0];
+            document.getElementById('operator2').value = operators[1];
+        }
+    }
+
+    function openOperatorModal() {
+        renderOperatorList();
+        document.getElementById('operatorModal').classList.add('show');
+    }
+
+    function closeOperatorModal() {
+        document.getElementById('operatorModal').classList.remove('show');
+    }
+
+    function renderOperatorList() {
+        const ul = document.getElementById('operatorListUI');
+        ul.innerHTML = '';
+        operators.forEach((op, index) => {
+            const li = document.createElement('li');
+            li.innerHTML = `
+                <span>${op}</span>
+                <button class="btn btn-danger btn-sm" onclick="removeOperator(${index})">Padam</button>
+            `;
+            ul.appendChild(li);
+        });
+    }
+
+    async function addOperator() {
+        const input = document.getElementById('newOperatorName');
+        const name = input.value.trim().toUpperCase();
+        if (!name) return;
+        if (operators.includes(name)) {
+            alert('Nama operator ini sudah ada dalam senarai.');
+            return;
+        }
+        operators.push(name);
+        await dbSet(STORAGE_OPERATORS, operators);
+        input.value = '';
+        renderOperatorList();
+        populateOperatorDropdowns();
+        showToast('Operator baru ditambah: ' + name);
+    }
+
+    async function removeOperator(index) {
+        if (confirm('Padam operator ini daripada senarai pilihan?')) {
+            operators.splice(index, 1);
+            await dbSet(STORAGE_OPERATORS, operators);
+            renderOperatorList();
+            populateOperatorDropdowns();
+        }
+    }
+
+    // Simpan & Kemaskini Borang
+    async function simpanBorang(e) {
+        e.preventDefault();
+        const tarikh = document.getElementById('tarikhHarian').value;
+        const op1 = document.getElementById('operator1').value;
+        const op2 = document.getElementById('operator2').value;
+
+        if (!tarikh) {
+            alert('Sila pilih tarikh harian terlebih dahulu.');
+            return;
+        }
+        if (!op1 || !op2) {
+            alert('Sila pilih kedua-dua nama Operator Bertugas (Operator 1 & Operator 2) sebelum menyimpan.');
+            return;
+        }
+
+        const editId = document.getElementById('editId').value;
+        const dataObj = {
+            id: editId ? editId : 'BRG-' + Date.now(),
+            tarikh: tarikh,
+            operator1: op1,
+            operator2: op2,
+            nama: document.getElementById('nama').value.trim().toUpperCase(),
+            noKp: document.getElementById('noKp').value.trim().toUpperCase(),
+            noTel: document.getElementById('noTel').value.trim(),
+            caraTerima: document.getElementById('caraTerima').value,
+            catatan: document.getElementById('catatan').value.trim()
+        };
+
+        if (editId) {
+            const idx = records.findIndex(r => r.id === editId);
+            if (idx !== -1) records[idx] = dataObj;
+            showToast('Rekod berjaya dikemaskini!');
+        } else {
+            records.unshift(dataObj); // Rekod terkini di atas
+            showToast('Borang berjaya disimpan!');
+        }
+
+        await dbSet(STORAGE_RECORDS, records);
+        resetForm();
+        renderTable();
+    }
+
+    function editRecord(id) {
+        const rec = records.find(r => r.id === id);
+        if (!rec) return;
+
+        document.getElementById('editId').value = rec.id;
+        document.getElementById('tarikhHarian').value = rec.tarikh;
+        
+        // Pastikan operator wujud dalam dropdown walaupun telah dipadam
+        ensureOptionExists('operator1', rec.operator1);
+        ensureOptionExists('operator2', rec.operator2);
+        document.getElementById('operator1').value = rec.operator1;
+        document.getElementById('operator2').value = rec.operator2;
+
+        document.getElementById('nama').value = rec.nama;
+        document.getElementById('noKp').value = rec.noKp;
+        document.getElementById('noTel').value = rec.noTel;
+        document.getElementById('caraTerima').value = rec.caraTerima;
+        document.getElementById('catatan').value = rec.catatan;
+
+        document.getElementById('editModeBadge').style.display = 'inline-block';
+        document.getElementById('btnSubmit').textContent = '💾 Simpan Perubahan';
+        document.getElementById('btnCancelEdit').style.display = 'inline-flex';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function ensureOptionExists(selectId, val) {
+        const sel = document.getElementById(selectId);
+        const exists = Array.from(sel.options).some(o => o.value === val);
+        if (!exists && val) {
+            const opt = document.createElement('option');
+            opt.value = val;
+            opt.textContent = val;
+            sel.appendChild(opt);
+        }
+    }
+
+    async function deleteRecord(id) {
+        if (confirm('Adakah anda pasti mahu memadam rekod borang ini?')) {
+            records = records.filter(r => r.id !== id);
+            await dbSet(STORAGE_RECORDS, records);
+            renderTable();
+            showToast('Rekod telah dipadam.');
+        }
+    }
+
+    function resetForm() {
+        document.getElementById('borangForm').reset();
+        document.getElementById('editId').value = '';
+        document.getElementById('editModeBadge').style.display = 'none';
+        document.getElementById('btnSubmit').textContent = '✅ Simpan Rekod Borang';
+        document.getElementById('btnCancelEdit').style.display = 'none';
+    }
+
+    // Tukar Tab Harian / Bulan
+    function switchTab(tabCode) {
+        currentTab = tabCode;
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-tab') === tabCode);
+        });
+        renderTable();
+    }
+
+    function resetFilter() {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('filterCara').value = 'SEMUA';
+        renderTable();
+    }
+
+    function formatDateMY(isoDate) {
+        if (!isoDate) return '-';
+        const [y, m, d] = isoDate.split('-');
+        return `${d}/${m}/${y}`;
+    }
+
+    // Papar Jadual & Statistik
+    function renderTable() {
+        const selectedDate = document.getElementById('tarikhHarian').value;
+        const selectedYear = document.getElementById('tahunSelect').value;
+        const searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
+        const filterCara = document.getElementById('filterCara').value;
+
+        // Kira jumlah keseluruhan tahun dipilih
+        const yearRecords = records.filter(r => r.tarikh && r.tarikh.startsWith(selectedYear));
+        document.getElementById('statTahun').textContent = yearRecords.length;
+
+        // Tapis ikut Tab (Harian atau Bulan)
+        let tabFiltered = [];
+        if (currentTab === 'HARIAN') {
+            document.getElementById('paparanTajuk').textContent = `📊 Rekod Harian (${formatDateMY(selectedDate)})`;
+            tabFiltered = records.filter(r => r.tarikh === selectedDate);
+        } else {
+            const prefix = `${selectedYear}-${currentTab}`;
+            document.getElementById('paparanTajuk').textContent = `📊 Rekod Bulan ${NAMA_BULAN[currentTab]} ${selectedYear}`;
+            tabFiltered = records.filter(r => r.tarikh && r.tarikh.startsWith(prefix));
+        }
+
+        // Tapis ikut Carian Nama / No KP & Cara Terima
+        const finalFiltered = tabFiltered.filter(r => {
+            const matchSearch = !searchQuery || 
+                r.nama.toLowerCase().includes(searchQuery) || 
+                r.noKp.toLowerCase().includes(searchQuery);
+            const matchCara = filterCara === 'SEMUA' || r.caraTerima === filterCara;
+            return matchSearch && matchCara;
+        });
+
+        // Kemaskini Statistik Tab Semasa
+        const walkinCount = finalFiltered.filter(r => r.caraTerima === 'Walk-in').length;
+        const despatchCount = finalFiltered.filter(r => r.caraTerima === 'Despatch').length;
+        document.getElementById('statJumlah').textContent = finalFiltered.length;
+        document.getElementById('statWalkin').textContent = walkinCount;
+        document.getElementById('statDespatch').textContent = despatchCount;
+
+        // Papar baris jadual
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
+
+        if (finalFiltered.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="9" class="empty-state">Tiada rekod penerimaan borang dijumpai bagi paparan ini.</td></tr>`;
+            return;
+        }
+
+        finalFiltered.forEach((rec, index) => {
+            const badgeClass = rec.caraTerima === 'Walk-in' ? 'badge-walkin' : 'badge-despatch';
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${index + 1}</td>
+                <td style="white-space:nowrap;">${formatDateMY(rec.tarikh)}</td>
+                <td><strong>${escapeHTML(rec.nama)}</strong></td>
+                <td style="white-space:nowrap;">${escapeHTML(rec.noKp)}</td>
+                <td style="white-space:nowrap;">${escapeHTML(rec.noTel)}</td>
+                <td><span class="badge ${badgeClass}">${rec.caraTerima}</span></td>
+                <td><small>1. ${escapeHTML(rec.operator1)}<br>2. ${escapeHTML(rec.operator2)}</small></td>
+                <td>${escapeHTML(rec.catatan || '-')}</td>
+                <td class="action-col no-print" style="white-space:nowrap;">
+                    <button class="btn btn-warning btn-sm" onclick="editRecord('${rec.id}')" title="Edit">✏️</button>
+                    <button class="btn btn-danger btn-sm" onclick="deleteRecord('${rec.id}')" title="Padam">🗑️</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function escapeHTML(str) {
+        return String(str).replace(/[&<>"']/g, function(m) {
+            return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+        });
+    }
+
+    // Export CSV (Boleh buka terus guna Excel)
+    function exportCSV() {
+        const selectedYear = document.getElementById('tahunSelect').value;
+        const dataToExport = records.filter(r => r.tarikh && r.tarikh.startsWith(selectedYear));
+
+        if (dataToExport.length === 0) {
+            alert('Tiada rekod untuk dieksport bagi tahun ' + selectedYear);
+            return;
+        }
+
+        let csv = 'Bil,Tarikh,Nama Pemohon,No Kad Pengenalan,No Telefon,Cara Diterima,Operator 1,Operator 2,Catatan\n';
+        dataToExport.forEach((r, i) => {
+            const row = [
+                i + 1,
+                formatDateMY(r.tarikh),
+                `"${r.nama.replace(/"/g, '""')}"`,
+                `"${r.noKp}"`,
+                `"${r.noTel}"`,
+                r.caraTerima,
+                `"${r.operator1}"`,
+                `"${r.operator2}"`,
+                `"${(r.catatan || '').replace(/"/g, '""')}"`
+            ];
+            csv += row.join(',') + '\n';
+        });
+
+        const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `Rekod_Penerimaan_Borang_${selectedYear}.csv`;
+        link.click();
+        showToast('Fail Excel (CSV) berjaya dimuat turun!');
+    }
+
+    // Backup & Restore JSON
+    function backupJSON() {
+        const backupData = {
+            records: records,
+            operators: operators,
+            exportedAt: new Date().toISOString()
+        };
+        const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `Backup_Sistem_Borang_${getTodayLocal()}.json`;
+        link.click();
+        showToast('Fail backup berjaya dimuat turun!');
+    }
+
+    function restoreJSON(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = async function(e) {
+            try {
+                const parsed = JSON.parse(e.target.result);
+                if (Array.isArray(parsed.records)) {
+                    if (confirm(`Pulihkan ${parsed.records.length} rekod daripada fail backup ini? Data sedia ada akan digantikan.`)) {
+                        records = parsed.records;
+                        if (Array.isArray(parsed.operators)) {
+                            operators = parsed.operators;
+                            await dbSet(STORAGE_OPERATORS, operators);
+                            populateOperatorDropdowns();
+                        }
+                        await dbSet(STORAGE_RECORDS, records);
+                        renderTable();
+                        showToast('Data berjaya dipulihkan sepenuhnya!');
+                    }
+                } else {
+                    alert('Format fail backup tidak sah.');
+                }
+            } catch (err) {
+                alert('Gagal membaca fail backup.');
+            }
+            event.target.value = '';
+        };
+        reader.readAsText(file);
+    }
+
+    // Pendaftaran Service Worker untuk Mod Offline PWA
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./service-worker.js')
+                .then(() => console.log('PWA Service Worker berjaya didaftarkan!'))
+                .catch((err) => console.error('Pendaftaran Service Worker gagal:', err));
+        });
+    }
+</script>
+
+</body>
+</html>
