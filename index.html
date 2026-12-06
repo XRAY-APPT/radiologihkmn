@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ms">
 <head>
     <meta charset="UTF-8">
@@ -10,14 +10,16 @@
         :root {
             --primary: #1e40af;
             --primary-light: #3b82f6;
-            --bg: #f1f5f9;
-            --card: #ffffff;
+            --bg: #dbeafe;
+            --card: #f8fbff;
             --text: #1e293b;
-            --muted: #64748b;
-            --border: #cbd5e1;
+            --muted: #475569;
+            --border: #93c5fd;
             --success: #16a34a;
             --warning: #d97706;
             --danger: #dc2626;
+            --teal: #0f766e;
+            --indigo: #4338ca;
         }
 
         * {
@@ -28,6 +30,8 @@
         body {
             margin: 0;
             background-color: var(--bg);
+            background-image: linear-gradient(180deg, #bfdbfe 0%, #dbeafe 45%, #e0f2fe 100%);
+            min-height: 100vh;
             color: var(--text);
             padding-bottom: 40px;
         }
@@ -41,7 +45,7 @@
             flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            box-shadow: 0 2px 8px rgba(30, 58, 138, 0.2);
         }
 
         header h1 {
@@ -69,7 +73,7 @@
 
         /* Container */
         .container {
-            max-width: 1280px;
+            max-width: 1320px;
             margin: 20px auto;
             padding: 0 16px;
         }
@@ -79,9 +83,9 @@
             background: var(--card);
             border-radius: 10px;
             padding: 20px;
-            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+            box-shadow: 0 2px 8px rgba(30, 64, 175, 0.08);
             margin-bottom: 20px;
-            border: 1px solid #e2e8f0;
+            border: 1px solid var(--border);
         }
 
         .card-title {
@@ -90,7 +94,7 @@
             color: var(--primary);
             margin: 0 0 15px 0;
             padding-bottom: 8px;
-            border-bottom: 2px solid #e2e8f0;
+            border-bottom: 2px solid #bfdbfe;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -103,16 +107,16 @@
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
             gap: 15px;
-            background: #eff6ff;
+            background: #e0f2fe;
             padding: 15px;
             border-radius: 8px;
-            border: 1px solid #bfdbfe;
+            border: 1px solid #93c5fd;
         }
 
         /* Form Grid */
         .form-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
             gap: 14px;
         }
 
@@ -129,22 +133,40 @@
             font-size: 0.85rem;
             font-weight: 600;
             margin-bottom: 5px;
-            color: #334155;
+            color: #1e3a8a;
         }
 
         input, select, textarea {
             padding: 9px 12px;
-            border: 1px solid var(--border);
+            border: 1px solid #93c5fd;
             border-radius: 6px;
             font-size: 0.95rem;
-            background: #fff;
-            transition: border-color 0.2s;
+            background: #ffffff;
+            color: var(--text);
+            transition: border-color 0.2s, box-shadow 0.2s;
+            width: 100%;
         }
 
         input:focus, select:focus, textarea:focus {
             outline: none;
             border-color: var(--primary-light);
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .source-row {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .source-row select {
+            flex: 1;
+        }
+
+        .hint-text {
+            font-size: 0.76rem;
+            color: var(--muted);
+            margin-top: 4px;
         }
 
         /* Buttons */
@@ -160,6 +182,7 @@
             justify-content: center;
             gap: 6px;
             transition: opacity 0.2s, transform 0.1s;
+            white-space: nowrap;
         }
 
         .btn:hover { opacity: 0.92; }
@@ -170,8 +193,9 @@
         .btn-warning { background: var(--warning); color: white; }
         .btn-danger { background: var(--danger); color: white; }
         .btn-light { background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.4); }
-        .btn-outline { background: white; color: var(--primary); border: 1px solid var(--primary); }
+        .btn-outline { background: #eff6ff; color: var(--primary); border: 1px solid #60a5fa; }
         .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+        .btn-xs { padding: 7px 10px; font-size: 0.8rem; }
 
         /* Tabs */
         .tabs-wrapper {
@@ -179,7 +203,7 @@
             flex-wrap: wrap;
             gap: 6px;
             margin-bottom: 16px;
-            background: #e2e8f0;
+            background: #bfdbfe;
             padding: 8px;
             border-radius: 8px;
         }
@@ -189,7 +213,7 @@
             border: none;
             border-radius: 6px;
             background: transparent;
-            color: #475569;
+            color: #1e3a8a;
             font-weight: 600;
             font-size: 0.85rem;
             cursor: pointer;
@@ -197,7 +221,7 @@
         }
 
         .tab-btn:hover {
-            background: rgba(255,255,255,0.6);
+            background: rgba(255,255,255,0.7);
             color: var(--primary);
         }
 
@@ -220,8 +244,8 @@
         }
 
         .stat-box {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
+            background: #eff6ff;
+            border: 1px solid #93c5fd;
             border-radius: 8px;
             padding: 12px;
             text-align: center;
@@ -239,6 +263,12 @@
             font-weight: 600;
         }
 
+        .stat-box .sub-lbl {
+            font-size: 0.72rem;
+            color: #64748b;
+            margin-top: 2px;
+        }
+
         /* Filter Bar */
         .filter-bar {
             display: flex;
@@ -246,10 +276,10 @@
             gap: 10px;
             margin-bottom: 15px;
             align-items: center;
-            background: #f8fafc;
+            background: #e0f2fe;
             padding: 12px;
             border-radius: 8px;
-            border: 1px solid #e2e8f0;
+            border: 1px solid #93c5fd;
         }
 
         .filter-bar input {
@@ -257,9 +287,17 @@
             min-width: 220px;
         }
 
+        .filter-bar select {
+            width: auto;
+            min-width: 170px;
+        }
+
         /* Table */
         .table-responsive {
             overflow-x: auto;
+            background: #ffffff;
+            border-radius: 8px;
+            border: 1px solid #bfdbfe;
         }
 
         table {
@@ -271,18 +309,18 @@
         th, td {
             padding: 11px 12px;
             text-align: left;
-            border-bottom: 1px solid #e2e8f0;
+            border-bottom: 1px solid #dbeafe;
         }
 
         th {
-            background: #f1f5f9;
+            background: #eff6ff;
             font-weight: 700;
-            color: #334155;
+            color: #1e3a8a;
             white-space: nowrap;
         }
 
         tr:hover {
-            background-color: #f8fafc;
+            background-color: #f0f9ff;
         }
 
         .badge {
@@ -303,6 +341,24 @@
             color: #92400e;
         }
 
+        .badge-kk {
+            background: #ccfbf1;
+            color: #0f766e;
+            font-size: 0.72rem;
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-weight: 700;
+        }
+
+        .badge-hospital {
+            background: #e0e7ff;
+            color: #3730a3;
+            font-size: 0.72rem;
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-weight: 700;
+        }
+
         .empty-state {
             text-align: center;
             padding: 35px 15px;
@@ -310,12 +366,12 @@
             font-style: italic;
         }
 
-        /* Modal for Operator Management */
+        /* Modal */
         .modal {
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(0,0,0,0.5);
+            background: rgba(15, 23, 42, 0.5);
             z-index: 1000;
             align-items: center;
             justify-content: center;
@@ -327,30 +383,33 @@
         }
 
         .modal-content {
-            background: white;
+            background: #f8fbff;
             border-radius: 10px;
-            max-width: 450px;
+            max-width: 480px;
             width: 100%;
             padding: 20px;
             box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            border: 1px solid #93c5fd;
         }
 
         .operator-list {
             list-style: none;
             padding: 0;
             margin: 12px 0;
-            max-height: 220px;
+            max-height: 240px;
             overflow-y: auto;
-            border: 1px solid #e2e8f0;
+            border: 1px solid #bfdbfe;
             border-radius: 6px;
+            background: #ffffff;
         }
 
         .operator-list li {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 10px;
             padding: 8px 12px;
-            border-bottom: 1px solid #e2e8f0;
+            border-bottom: 1px solid #e0f2fe;
         }
 
         .operator-list li:last-child {
@@ -362,7 +421,7 @@
             position: fixed;
             bottom: 20px;
             right: 20px;
-            background: #1e293b;
+            background: #1e3a8a;
             color: white;
             padding: 12px 20px;
             border-radius: 8px;
@@ -386,8 +445,9 @@
                 box-shadow: none;
                 border: none;
                 padding: 0;
+                background: white;
             }
-            body { background: white; }
+            body { background: white; background-image: none; }
         }
     </style>
 </head>
@@ -413,7 +473,7 @@
     <div class="card no-print">
         <div class="card-title">
             <span>📅 Tetapan Tarikh & Operator Bertugas (2 Orang Sehari)</span>
-            <div style="display:flex; gap:8px;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 <button type="button" class="btn btn-outline btn-sm" onclick="setToday()">Set Tarikh Hari Ini</button>
                 <button type="button" class="btn btn-primary btn-sm" onclick="openOperatorModal()">⚙️ Urus Senarai Operator</button>
             </div>
@@ -462,7 +522,16 @@
                         <option value="Despatch">Despatch</option>
                     </select>
                 </div>
-                <div class="form-group full-width">
+                <div class="form-group">
+                    <label for="sumberBorang">Dari Mana Borang Datang (Jabatan / Klinik) *</label>
+                    <div class="source-row">
+                        <select id="sumberBorang" required></select>
+                        <button type="button" class="btn btn-primary btn-xs" onclick="addSourceInline()" title="Tambah Jabatan / Klinik">+ Tambah</button>
+                        <button type="button" class="btn btn-danger btn-xs" onclick="removeSelectedSource()" title="Buang Jabatan / Klinik terpilih">Buang</button>
+                    </div>
+                    <span class="hint-text">Bermula dengan <strong>KK</strong> &rarr; masuk Klinik Kesihatan; selainnya &rarr; Hospital.</span>
+                </div>
+                <div class="form-group">
                     <label for="catatan">Catatan (Jika ada)</label>
                     <input type="text" id="catatan" placeholder="Contoh: Dokumen lengkap / Wakil syarikat / No. rujukan...">
                 </div>
@@ -480,7 +549,7 @@
             <span id="paparanTajuk">📊 Rekod Penerimaan</span>
             <div class="no-print" style="display:flex; align-items:center; gap:8px;">
                 <label for="tahunSelect" style="margin:0;">Tahun:</label>
-                <select id="tahunSelect" onchange="renderTable()" style="padding:5px 10px;"></select>
+                <select id="tahunSelect" onchange="renderTable()" style="padding:5px 10px; width:auto;"></select>
             </div>
         </div>
 
@@ -506,28 +575,47 @@
             <div class="stat-box">
                 <div class="num" id="statJumlah">0</div>
                 <div class="lbl">Jumlah Borang</div>
+                <div class="sub-lbl">Paparan semasa</div>
             </div>
             <div class="stat-box">
                 <div class="num" id="statWalkin" style="color: var(--success);">0</div>
                 <div class="lbl">Walk-in</div>
+                <div class="sub-lbl">Cara diterima</div>
             </div>
             <div class="stat-box">
                 <div class="num" id="statDespatch" style="color: var(--warning);">0</div>
                 <div class="lbl">Despatch</div>
+                <div class="sub-lbl">Cara diterima</div>
+            </div>
+            <div class="stat-box">
+                <div class="num" id="statKK" style="color: var(--teal);">0</div>
+                <div class="lbl">Klinik Kesihatan</div>
+                <div class="sub-lbl">Ada "KK" di depan</div>
+            </div>
+            <div class="stat-box">
+                <div class="num" id="statHospital" style="color: var(--indigo);">0</div>
+                <div class="lbl">Hospital</div>
+                <div class="sub-lbl">Jabatan / Klinik lain</div>
             </div>
             <div class="stat-box">
                 <div class="num" id="statTahun" style="color: #475569;">0</div>
                 <div class="lbl">Keseluruhan Tahun Ini</div>
+                <div class="sub-lbl">Semua bulan</div>
             </div>
         </div>
 
-        <!-- Filter Carian Nama / No KP -->
+        <!-- Filter Carian Nama / No KP / Sumber -->
         <div class="filter-bar no-print">
-            <input type="text" id="searchInput" placeholder="🔍 Cari Nama Pemohon atau No. Kad Pengenalan..." oninput="renderTable()">
+            <input type="text" id="searchInput" placeholder="🔍 Cari Nama Pemohon, No. KP, atau Jabatan/Klinik..." oninput="renderTable()">
             <select id="filterCara" onchange="renderTable()">
                 <option value="SEMUA">Semua Cara Terima</option>
                 <option value="Walk-in">Walk-in Sahaja</option>
                 <option value="Despatch">Despatch Sahaja</option>
+            </select>
+            <select id="filterKategoriSumber" onchange="renderTable()">
+                <option value="SEMUA">Semua Sumber (KK & Hospital)</option>
+                <option value="KK">Klinik Kesihatan Sahaja</option>
+                <option value="HOSPITAL">Hospital Sahaja</option>
             </select>
             <button type="button" class="btn btn-outline btn-sm" onclick="resetFilter()">Reset Carian</button>
         </div>
@@ -543,6 +631,7 @@
                         <th>No. Kad Pengenalan</th>
                         <th>No. Telefon</th>
                         <th>Cara Terima</th>
+                        <th>Dari Mana Borang Datang</th>
                         <th>Operator Bertugas (2 Org)</th>
                         <th>Catatan</th>
                         <th class="action-col no-print" style="width: 110px;">Tindakan</th>
@@ -586,6 +675,7 @@
     const STORAGE_RECORDS = 'spb_records_v1';
     const STORAGE_OPERATORS = 'spb_operators_v1';
     const STORAGE_SHIFT = 'spb_shift_v1';
+    const STORAGE_SOURCES = 'spb_sources_v1';
 
     let dbInstance = null;
 
@@ -688,8 +778,19 @@
         'AHMAD ZAKI'
     ];
 
+    const DEFAULT_SOURCES = [
+        'KK KEMAMAN',
+        'KK KUALA KEMAMAN',
+        'KK KERTEH',
+        'KK CHUKAI',
+        'JABATAN KECEMASAN',
+        'WAD PERUBATAN',
+        'KLINIK PAKAR'
+    ];
+
     let records = [];
     let operators = [];
+    let sources = [];
     let currentTab = 'HARIAN';
 
     // Permulaan Sistem (Async)
@@ -709,9 +810,18 @@
                 await dbSet(STORAGE_OPERATORS, operators);
             }
 
+            const savedSources = await dbGet(STORAGE_SOURCES);
+            if (Array.isArray(savedSources) && savedSources.length > 0) {
+                sources = savedSources;
+            } else {
+                sources = [...DEFAULT_SOURCES];
+                await dbSet(STORAGE_SOURCES, sources);
+            }
+
             initTahunSelect();
             setToday(false);
             populateOperatorDropdowns();
+            populateSourceDropdown();
             await loadShiftOperators();
             renderTable();
         } catch (err) {
@@ -725,6 +835,83 @@
         toast.textContent = msg;
         toast.classList.add('show');
         setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    // Semak kategori sumber: bermula dengan "KK" -> 'KK', selainnya -> 'HOSPITAL'
+    function getSourceCategory(sourceName) {
+        const clean = String(sourceName || '').trim().toUpperCase();
+        if (/^KK(?:\s|$|-)/.test(clean)) {
+            return 'KK';
+        }
+        return 'HOSPITAL';
+    }
+
+    function getSourceCategoryLabel(category) {
+        return category === 'KK' ? 'Klinik Kesihatan' : 'Hospital';
+    }
+
+    // Pengurusan Sumber Borang (Jabatan / Klinik)
+    function populateSourceDropdown(selectedValue = null) {
+        const sel = document.getElementById('sumberBorang');
+        const currentVal = selectedValue !== null ? selectedValue : sel.value;
+
+        sel.innerHTML = '<option value="">-- Pilih Jabatan / Klinik --</option>';
+        sources.forEach(src => {
+            const cat = getSourceCategory(src);
+            const tag = cat === 'KK' ? '[KK]' : '[Hospital]';
+            const opt = document.createElement('option');
+            opt.value = src;
+            opt.textContent = `${src} ${tag}`;
+            sel.appendChild(opt);
+        });
+
+        if (currentVal && sources.includes(currentVal)) {
+            sel.value = currentVal;
+        }
+    }
+
+    async function addSourceInline() {
+        const inputName = prompt('Masukkan nama Jabatan / Klinik baru:\n(Contoh: KK AIR PUTIH atau WAD ORTOPEDIK)');
+        if (inputName === null) return;
+
+        const cleanName = inputName.trim().toUpperCase().replace(/\s+/g, ' ');
+        if (!cleanName) {
+            alert('Nama jabatan atau klinik tidak boleh kosong.');
+            return;
+        }
+
+        const exists = sources.some(s => s.toUpperCase() === cleanName);
+        if (exists) {
+            const matched = sources.find(s => s.toUpperCase() === cleanName);
+            populateSourceDropdown(matched);
+            showToast('Nama ini sudah ada dalam senarai dan telah dipilih.');
+            return;
+        }
+
+        sources.push(cleanName);
+        await dbSet(STORAGE_SOURCES, sources);
+        populateSourceDropdown(cleanName);
+
+        const catLabel = getSourceCategoryLabel(getSourceCategory(cleanName));
+        showToast(`Ditambah: ${cleanName} (${catLabel})`);
+    }
+
+    async function removeSelectedSource() {
+        const sel = document.getElementById('sumberBorang');
+        const selected = sel.value;
+        if (!selected) {
+            alert('Sila pilih Jabatan / Klinik yang ingin dibuang daripada senarai.');
+            return;
+        }
+
+        if (!confirm(`Buang "${selected}" daripada senarai pilihan?\n(Rekod lama yang sudah disimpan tidak akan terjejas)`)) {
+            return;
+        }
+
+        sources = sources.filter(s => s !== selected);
+        await dbSet(STORAGE_SOURCES, sources);
+        populateSourceDropdown('');
+        showToast(`"${selected}" telah dibuang daripada senarai.`);
     }
 
     // Tetapkan Tarikh Hari Ini mengikut waktu tempatan
@@ -858,6 +1045,7 @@
         const tarikh = document.getElementById('tarikhHarian').value;
         const op1 = document.getElementById('operator1').value;
         const op2 = document.getElementById('operator2').value;
+        const sumberBorang = document.getElementById('sumberBorang').value.trim().toUpperCase();
 
         if (!tarikh) {
             alert('Sila pilih tarikh harian terlebih dahulu.');
@@ -865,6 +1053,10 @@
         }
         if (!op1 || !op2) {
             alert('Sila pilih kedua-dua nama Operator Bertugas (Operator 1 & Operator 2) sebelum menyimpan.');
+            return;
+        }
+        if (!sumberBorang) {
+            alert('Sila pilih atau tambah Jabatan / Klinik sumber borang.');
             return;
         }
 
@@ -878,6 +1070,7 @@
             noKp: document.getElementById('noKp').value.trim().toUpperCase(),
             noTel: document.getElementById('noTel').value.trim(),
             caraTerima: document.getElementById('caraTerima').value,
+            sumberBorang: sumberBorang,
             catatan: document.getElementById('catatan').value.trim()
         };
 
@@ -886,7 +1079,7 @@
             if (idx !== -1) records[idx] = dataObj;
             showToast('Rekod berjaya dikemaskini!');
         } else {
-            records.unshift(dataObj); // Rekod terkini di atas
+            records.unshift(dataObj);
             showToast('Borang berjaya disimpan!');
         }
 
@@ -901,12 +1094,14 @@
 
         document.getElementById('editId').value = rec.id;
         document.getElementById('tarikhHarian').value = rec.tarikh;
-        
-        // Pastikan operator wujud dalam dropdown walaupun telah dipadam
+
         ensureOptionExists('operator1', rec.operator1);
         ensureOptionExists('operator2', rec.operator2);
         document.getElementById('operator1').value = rec.operator1;
         document.getElementById('operator2').value = rec.operator2;
+
+        ensureOptionExists('sumberBorang', rec.sumberBorang || '');
+        document.getElementById('sumberBorang').value = rec.sumberBorang || '';
 
         document.getElementById('nama').value = rec.nama;
         document.getElementById('noKp').value = rec.noKp;
@@ -941,8 +1136,12 @@
     }
 
     function resetForm() {
+        const currentSource = document.getElementById('sumberBorang').value;
         document.getElementById('borangForm').reset();
         document.getElementById('editId').value = '';
+        if (currentSource && sources.includes(currentSource)) {
+            document.getElementById('sumberBorang').value = currentSource;
+        }
         document.getElementById('editModeBadge').style.display = 'none';
         document.getElementById('btnSubmit').textContent = '✅ Simpan Rekod Borang';
         document.getElementById('btnCancelEdit').style.display = 'none';
@@ -960,6 +1159,7 @@
     function resetFilter() {
         document.getElementById('searchInput').value = '';
         document.getElementById('filterCara').value = 'SEMUA';
+        document.getElementById('filterKategoriSumber').value = 'SEMUA';
         renderTable();
     }
 
@@ -975,6 +1175,7 @@
         const selectedYear = document.getElementById('tahunSelect').value;
         const searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
         const filterCara = document.getElementById('filterCara').value;
+        const filterKategori = document.getElementById('filterKategoriSumber').value;
 
         // Kira jumlah keseluruhan tahun dipilih
         const yearRecords = records.filter(r => r.tarikh && r.tarikh.startsWith(selectedYear));
@@ -991,33 +1192,50 @@
             tabFiltered = records.filter(r => r.tarikh && r.tarikh.startsWith(prefix));
         }
 
-        // Tapis ikut Carian Nama / No KP & Cara Terima
+        // Tapis ikut Carian, Cara Terima, dan Kategori Sumber (KK / Hospital)
         const finalFiltered = tabFiltered.filter(r => {
-            const matchSearch = !searchQuery || 
-                r.nama.toLowerCase().includes(searchQuery) || 
-                r.noKp.toLowerCase().includes(searchQuery);
+            const sumberText = r.sumberBorang || '';
+            const cat = getSourceCategory(sumberText);
+
+            const matchSearch = !searchQuery ||
+                r.nama.toLowerCase().includes(searchQuery) ||
+                r.noKp.toLowerCase().includes(searchQuery) ||
+                sumberText.toLowerCase().includes(searchQuery);
+
             const matchCara = filterCara === 'SEMUA' || r.caraTerima === filterCara;
-            return matchSearch && matchCara;
+            const matchKategori = filterKategori === 'SEMUA' || cat === filterKategori;
+
+            return matchSearch && matchCara && matchKategori;
         });
 
         // Kemaskini Statistik Tab Semasa
         const walkinCount = finalFiltered.filter(r => r.caraTerima === 'Walk-in').length;
         const despatchCount = finalFiltered.filter(r => r.caraTerima === 'Despatch').length;
+        const kkCount = finalFiltered.filter(r => getSourceCategory(r.sumberBorang) === 'KK').length;
+        const hospitalCount = finalFiltered.filter(r => getSourceCategory(r.sumberBorang) === 'HOSPITAL').length;
+
         document.getElementById('statJumlah').textContent = finalFiltered.length;
         document.getElementById('statWalkin').textContent = walkinCount;
         document.getElementById('statDespatch').textContent = despatchCount;
+        document.getElementById('statKK').textContent = kkCount;
+        document.getElementById('statHospital').textContent = hospitalCount;
 
         // Papar baris jadual
         const tbody = document.getElementById('tableBody');
         tbody.innerHTML = '';
 
         if (finalFiltered.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="9" class="empty-state">Tiada rekod penerimaan borang dijumpai bagi paparan ini.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="10" class="empty-state">Tiada rekod penerimaan borang dijumpai bagi paparan ini.</td></tr>`;
             return;
         }
 
         finalFiltered.forEach((rec, index) => {
             const badgeClass = rec.caraTerima === 'Walk-in' ? 'badge-walkin' : 'badge-despatch';
+            const sumberVal = rec.sumberBorang || '-';
+            const cat = getSourceCategory(sumberVal);
+            const catBadgeClass = cat === 'KK' ? 'badge-kk' : 'badge-hospital';
+            const catLabel = getSourceCategoryLabel(cat);
+
             const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td>${index + 1}</td>
@@ -1026,6 +1244,10 @@
                 <td style="white-space:nowrap;">${escapeHTML(rec.noKp)}</td>
                 <td style="white-space:nowrap;">${escapeHTML(rec.noTel)}</td>
                 <td><span class="badge ${badgeClass}">${rec.caraTerima}</span></td>
+                <td>
+                    <strong>${escapeHTML(sumberVal)}</strong><br>
+                    <span class="${catBadgeClass}">${catLabel}</span>
+                </td>
                 <td><small>1. ${escapeHTML(rec.operator1)}<br>2. ${escapeHTML(rec.operator2)}</small></td>
                 <td>${escapeHTML(rec.catatan || '-')}</td>
                 <td class="action-col no-print" style="white-space:nowrap;">
@@ -1053,8 +1275,10 @@
             return;
         }
 
-        let csv = 'Bil,Tarikh,Nama Pemohon,No Kad Pengenalan,No Telefon,Cara Diterima,Operator 1,Operator 2,Catatan\n';
+        let csv = 'Bil,Tarikh,Nama Pemohon,No Kad Pengenalan,No Telefon,Cara Diterima,Sumber Borang,Kategori Sumber,Operator 1,Operator 2,Catatan\n';
         dataToExport.forEach((r, i) => {
+            const sumberVal = r.sumberBorang || '-';
+            const catLabel = getSourceCategoryLabel(getSourceCategory(sumberVal));
             const row = [
                 i + 1,
                 formatDateMY(r.tarikh),
@@ -1062,6 +1286,8 @@
                 `"${r.noKp}"`,
                 `"${r.noTel}"`,
                 r.caraTerima,
+                `"${sumberVal.replace(/"/g, '""')}"`,
+                `"${catLabel}"`,
                 `"${r.operator1}"`,
                 `"${r.operator2}"`,
                 `"${(r.catatan || '').replace(/"/g, '""')}"`
@@ -1082,6 +1308,7 @@
         const backupData = {
             records: records,
             operators: operators,
+            sources: sources,
             exportedAt: new Date().toISOString()
         };
         const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
@@ -1107,6 +1334,11 @@
                             operators = parsed.operators;
                             await dbSet(STORAGE_OPERATORS, operators);
                             populateOperatorDropdowns();
+                        }
+                        if (Array.isArray(parsed.sources)) {
+                            sources = parsed.sources;
+                            await dbSet(STORAGE_SOURCES, sources);
+                            populateSourceDropdown();
                         }
                         await dbSet(STORAGE_RECORDS, records);
                         renderTable();
